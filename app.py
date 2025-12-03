@@ -2,46 +2,55 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import joblib
-import plotly.graph_objects as go
-from io import BytesIO
+import time
 import os
-
-# Import local modules
+import base64
+import plotly.express as px
+import plotly.graph_objects as go
+from sklearn.ensemble import RandomForestClassifier
 from utils.ui import apply_styling, metric_card
-from models.mock_model import load_mock_models
+from utils.agent import get_risk_analysis, get_general_help
 
+# Page Config
 st.set_page_config(
-    page_title="Credit Risk Intelligence | JPMorgan Chase",
-    page_icon="🏦",
+    page_title="Credit Risk Intelligence",
+    page_icon="🛡️",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded"
 )
 
-# Apply CSS
+# Apply Custom Styling
 apply_styling()
+
+def get_base64_image(image_path):
+    with open(image_path, "rb") as img_file:
+        return base64.b64encode(img_file.read()).decode()
 
 # Constants
 COUNTRY_CONFIG = {
     'USA': {'currency': '$', 'credit_score_range': (300, 850), 'income_median': 50000, 'flag': '🇺🇸'},
     'UK': {'currency': '£', 'credit_score_range': (0, 999), 'income_median': 30000, 'flag': '🇬🇧'},
-    'India': {'currency': '₹', 'credit_score_range': (300, 900), 'income_median': 400000, 'flag': '🇮🇳'}, # Adjusted for realism
+    'India': {'currency': '₹', 'credit_score_range': (300, 900), 'income_median': 400000, 'flag': '🇮🇳'},
     'Canada': {'currency': '$', 'credit_score_range': (300, 900), 'income_median': 55000, 'flag': '🇨🇦'},
     'United Arab Emirates': {'currency': 'AED', 'credit_score_range': (300, 900), 'income_median': 120000, 'flag': '🇦🇪'}
 }
 
 FEATURE_COLS = ['credit_lines_outstanding', 'loan_amt_outstanding', 'total_debt_outstanding', 'income', 'years_employed', 'fico_score']
 
+@st.cache_resource
 def load_models():
-    """Load all country-specific models, falling back to MockModel if file missing"""
+    """Load the real trained model"""
     try:
-        if os.path.exists('models/all_country_models.joblib'):
-            return joblib.load('models/all_country_models.joblib')
+        if os.path.exists('models/real_model.joblib'):
+            model = joblib.load('models/real_model.joblib')
+            # Return a dict where every country uses this robust model
+            return {c: model for c in COUNTRY_CONFIG.keys()}
         else:
-            # st.warning("Using Mock Models (Simulation Mode) - Real model file not found.")
-            return load_mock_models()
+            st.error("Model file not found. Please run 'python models/train.py'")
+            return {}
     except Exception as e:
         st.error(f"Error loading models: {e}")
-        return load_mock_models()
+        return {}
 
 def get_risk_level(pd_value):
     """Classify risk level"""
@@ -69,12 +78,107 @@ def predict_pd(model, features):
         st.error(f"Prediction error: {e}")
         return None
 
+import time
+
 def main():
     # Initialize session state
+    if 'intro_played' not in st.session_state:
+        st.session_state.intro_played = False
+    if 'logged_in' not in st.session_state:
+        st.session_state.logged_in = False
     if 'selected_country' not in st.session_state:
         st.session_state.selected_country = None
     if 'models' not in st.session_state:
         st.session_state.models = load_models()
+
+    # --- ROYAL INTRO ---
+    if not st.session_state.intro_played:
+        logo_base64 = ""
+        if os.path.exists("assets/logo.png"):
+            logo_base64 = get_base64_image("assets/logo.png")
+            
+        placeholder = st.empty()
+        placeholder.markdown(f"""
+        <div class="intro-container">
+            <div class="royal-intro-content">
+                <div class="royal-logo-container">
+                    <img src="data:image/png;base64,{logo_base64}" class="royal-logo-anim">
+                </div>
+                <h1 class="royal-text">CREDIT RISK<br>INTELLIGENCE</h1>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        time.sleep(4.5)
+        placeholder.empty()
+        st.session_state.intro_played = True
+        st.rerun()
+
+    # --- LOGIN PAGE ---
+    if not st.session_state.logged_in:
+        # Background
+        st.markdown('<div class="login-bg"></div>', unsafe_allow_html=True)
+        
+        col1, col2, col3 = st.columns([1, 2, 1])
+        with col2:
+            st.markdown("""
+            <div class="login-container">
+                <div class="login-card">
+            """, unsafe_allow_html=True)
+            
+            # Logo
+            if os.path.exists("assets/logo.png"):
+                st.image("assets/logo.png", width=120)
+            
+            # Added Text Header
+            st.markdown('<h2 class="login-header">Credit Risk<br>Intelligence</h2>', unsafe_allow_html=True)
+            
+            with st.form("login_form"):
+                username = st.text_input("Email or mobile number", placeholder="admin@enterprise.com")
+                password = st.text_input("Password", type="password", placeholder="Password")
+                
+                st.markdown('<div class="login-btn-container">', unsafe_allow_html=True)
+                submit = st.form_submit_button("Sign In", use_container_width=True)
+                st.markdown('</div>', unsafe_allow_html=True)
+                
+                if submit:
+                    if username and password:
+                        with st.spinner("Authenticating..."):
+                            time.sleep(0.5)
+                            st.session_state.logged_in = True
+                            st.rerun()
+                    else:
+                        st.error("Please enter a valid email and password.")
+            
+            st.markdown("""
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+        return
+
+    # --- MAIN APP ---
+    
+    # Sidebar - Branding & AI
+    with st.sidebar:
+        st.markdown("### 🛡️ Credit Risk Intelligence")
+        st.caption("Enterprise Edition v2.0")
+        st.divider()
+        
+        st.markdown("### 🤖 Risk Assistant")
+        st.info("Powered by **Google Gemini 1.5 Flash**")
+        st.caption("AI analyzes borrower profiles to provide actionable risk insights.")
+        st.divider()
+        
+        st.markdown("### 💬 AI Help Desk")
+        user_query = st.text_input("Ask me anything...", placeholder="e.g., How is risk calculated?")
+        if user_query:
+            with st.spinner("Thinking..."):
+                response = get_general_help(user_query)
+                st.markdown(f"""
+                <div style="background: rgba(59, 130, 246, 0.1); padding: 12px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.2); font-size: 0.9em;">
+                    <strong>AI:</strong> {response}
+                </div>
+                """, unsafe_allow_html=True)
+        st.divider()
     
     # Landing page - country selection
     if st.session_state.selected_country is None:
@@ -357,9 +461,9 @@ def main():
                         fig_pd.update_layout(
                             height=300,
                             margin=dict(l=20, r=20, t=60, b=20),
-                            paper_bgcolor='var(--white)',
-                            plot_bgcolor='var(--white)',
-                            font=dict(family='Arial, sans-serif', color='var(--gray-900)', size=12)
+                            paper_bgcolor='rgba(0,0,0,0)',
+                            plot_bgcolor='rgba(0,0,0,0)',
+                            font=dict(family='Arial, sans-serif', color='white', size=12)
                         )
                         st.plotly_chart(fig_pd, use_container_width=True, config={'displayModeBar': False})
                     
@@ -382,18 +486,34 @@ def main():
                         fig_loss.update_layout(
                             height=300,
                             margin=dict(l=20, r=20, t=60, b=20),
-                            paper_bgcolor='var(--white)',
-                            plot_bgcolor='var(--white)',
-                            font=dict(family='Arial, sans-serif', color='var(--gray-900)', size=12)
+                            paper_bgcolor='rgba(0,0,0,0)',
+                            plot_bgcolor='rgba(0,0,0,0)',
+                            font=dict(family='Arial, sans-serif', color='white', size=12)
                         )
                         st.plotly_chart(fig_loss, use_container_width=True, config={'displayModeBar': False})
-            
+
+                    # --- AI AGENT ANALYSIS ---
+                    st.markdown("### 🤖 AI Risk Analysis")
+                    with st.spinner("Consulting AI Agent..."):
+                        # Prepare data for agent
+                        borrower_data = {
+                            'income': f"{config['currency']}{features['income']:,.0f}",
+                            'total_debt_outstanding': f"{config['currency']}{features['total_debt_outstanding']:,.0f}",
+                            'loan_amt_outstanding': f"{config['currency']}{features['loan_amt_outstanding']:,.0f}",
+                            'fico_score': features['fico_score'],
+                            'years_employed': features['years_employed']
+                        }
+                        
+                        analysis = get_risk_analysis(api_key, borrower_data, pd_val)
+                        
+                        st.info(analysis)
+                    # -------------------------
+
             except Exception as e:
                 st.error(f"Analysis error: {str(e)}")
     
     with tab2:
         st.markdown("<h2>Batch Risk Analysis</h2>", unsafe_allow_html=True)
-        
         st.markdown("""
         <div class="info-box">
         Upload a CSV file with borrower data. Required columns: credit_lines_outstanding, loan_amt_outstanding, 
@@ -661,6 +781,14 @@ def main():
                 st.plotly_chart(fig_risk, use_container_width=True, config={'displayModeBar': False})
             except Exception as e:
                 st.error(f"Chart error: {e}")
+
+    # Footer
+    st.markdown("""
+    <div class="footer">
+        <p>© 2025 Credit Risk Intelligence. All Rights Reserved.</p>
+        <p>Enterprise Grade Risk Assessment Platform | Powered by Advanced Machine Learning</p>
+    </div>
+    """, unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main()

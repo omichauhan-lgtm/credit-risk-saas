@@ -3,3 +3,7 @@ pandas
 numpy
 joblib
 plotly
+scikit-learn
+openai
+google-generativeai
+
