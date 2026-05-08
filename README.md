@@ -1,74 +1,73 @@
-# Automotive Market Demand & Customer Segmentation Analysis
+# 🛡️ Credit Risk Intelligence SaaS
 
-## ⭐ Overview
-This project analyzes automotive demand patterns, customer purchase capacity, and regional vehicle trends using a structured dataset modeled after real business problems faced during my internship at Rajputana Vehicles Pvt. Ltd. (May–June 2025).
+![Status](https://img.shields.io/badge/Status-Production_Ready-success?style=for-the-badge)
+![Tech Stack](https://img.shields.io/badge/Stack-Python_|_Scikit--Learn_|_Streamlit_|_Docker-blue?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
-The goal of this project is to demonstrate how a data analyst can use analytics, segmentation, KPI dashboards, and forecasting models to support sales targeting, revenue strategy, and operational decision-making.
+> **Enterprise-Grade Automated Credit Risk Assessment Platform**  
+> *End-to-end Machine Learning pipeline for probability of default prediction and portfolio risk management.*
 
-## ⭐ Objectives
-This project focuses on:
-*   **Understanding regional vehicle demand** using market indicators
-*   **Analyzing customer purchase capacity** across segments
-*   **Performing due diligence** on vehicle preference & affordability
-*   **Creating customer segmentation** using clustering techniques
-*   **Building KPI dashboards** for business leadership
-*   **Generating insights** that support revenue optimization
-*   **Recommending sales targeting strategy** based on data
+## 📌 Executive Summary
+Credit Risk Intelligence is a robust SaaS application designed to assess borrower default risk using machine learning. Built to enterprise standards, the platform processes financial indicators (credit lines, debt, income, FICO score) through an optimized Logistic Regression pipeline with probability calibration, delivering accurate, real-time risk assessments and executive-level visualizations.
 
-## ⭐ Key Tasks Performed
+## 🏗 System Architecture
 
-### ✔ 1. Data Cleaning & Preprocessing
-*   Handled missing values, duplicates, outliers
-*   Standardized columns (vehicle_type, region, income_group)
-*   Feature engineering for segmentation
+```mermaid
+graph TD
+    A[Client UI - Streamlit] -->|Input Profile| B(FastAPI/Backend Router)
+    B --> C{Feature Engineering Pipeline}
+    C -->|Scaled Features| D[Calibrated ML Model]
+    D -->|Probability of Default| E[Risk Decision Engine]
+    E --> F[Expected Loss Calculator]
+    F --> A
+    
+    subgraph Data Pipeline
+        G[(Raw Loan Data)] --> H[Data Imputation & Cleaning]
+        H --> I[Feature Scaling]
+        I --> J[Model Training & Cross-Validation]
+        J --> D
+    end
+```
 
-### ✔ 2. Exploratory Data Analysis (EDA)
-*   Demand patterns across regions
-*   Price sensitivity of customers
-*   Income vs spending power correlation
-*   Vehicle category trends (2W, EV, SUV, etc.)
+## 🚀 Key Features
+* **Individual Risk Assessment**: Real-time scoring of single borrowers with interactive risk gauges.
+* **Batch Portfolio Analysis**: Bulk process thousands of loan applications via CSV upload.
+* **Scenario Comparison**: Stress test borrower profiles against Conservative, Base, and Optimistic economic scenarios.
+* **Calibrated Probabilities**: Uses Scikit-Learn `CalibratedClassifierCV` to ensure PD (Probability of Default) outputs represent true statistical probabilities, not just decision boundaries.
+* **Expected Loss (EL) Calculation**: Automatically computes EL = PD × LGD × EAD based on custom recovery rate assumptions.
 
-### ✔ 3. Customer Purchase Capacity Analysis
-*   Income band distribution
-*   Affordability index
-*   Demand elasticity by region
-*   Identifying high-value clusters
+## 🛠 Tech Stack
+* **Machine Learning**: `scikit-learn`, `pandas`, `numpy`, `joblib`
+* **Application Framework**: `Streamlit`
+* **Data Visualization**: `Plotly` (Interactive Gauges & Bar Charts)
+* **Infrastructure**: `Docker`, `Python 3.11+`
 
-### ✔ 4. Customer Segmentation (ML)
-*   Applied **K-Means Clustering**
-*   Segmented customers into:
-    *   Budget buyers
-    *   Mid-tier buyers
-    *   Premium buyers
+## 💻 Quick Start & Deployment
 
-### ✔ 5. KPI Dashboard Development
-*   Built dashboards to track:
-    *   Monthly demand
-    *   Region-wise interest
-    *   Income-based segmentation
-    *   High-value customer zones
-*   **Tools**: Power BI / Tableau / Google Looker Studio
+### Local Setup
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/omichauhan-lgtm/credit-risk-saas.git
+   cd credit-risk-saas
+   ```
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Train the model (Required for first run):
+   ```bash
+   python models/train.py
+   ```
+4. Launch the application:
+   ```bash
+   streamlit run app.py
+   ```
 
-### ✔ 6. Forecasting
-*   Built a basic linear regression model to forecast vehicle demand
-*   Predicted monthly regional sales
+### Docker Deployment
+```bash
+docker build -t credit-risk-saas .
+docker run -p 8501:8501 credit-risk-saas
+```
 
-## ⭐ Tools & Technologies
-*   **Python**: Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn
-*   **SQL**: Analysis & reporting queries
-*   **Power BI / Tableau**: For dashboarding
-*   **Excel / Google Sheets**: KPI calculations
-
-## ⭐ Business Impact
-This project simulates real business deliverables from the internship:
-*   Improved targeting accuracy
-*   Better understanding of customer buying capacity
-*   Data-backed sales planning
-*   Clear segmentation for customer outreach
-*   Insights that contribute to measurable revenue improvement
-
-## ⭐ Key Insights
-*   Regions with higher income concentration show stronger demand for EV/SUV categories.
-*   Mid-tier customers hold the largest share of purchase potential.
-*   Customer affordability significantly impacts interest-to-conversion ratio.
-*   Segmentation highlights actionable clusters for sales & marketing teams.
+---
+*Built by [Omii Chauhan](https://github.com/omichauhan-lgtm)*
